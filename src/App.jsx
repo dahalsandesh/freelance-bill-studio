@@ -17,7 +17,7 @@ export default function App() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#f7f6f2] text-[#0f172a]">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#f7f6f2] text-[#0f172a]">
       <header className="no-print sticky top-0 z-40 border-b border-[#0f172a]/10 bg-[#f7f6f2]/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-[#0f172a]">
@@ -71,7 +71,7 @@ export default function App() {
         )}
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/invoice-generator" element={<InvoiceBuilder />} />
@@ -88,10 +88,12 @@ export default function App() {
       <footer className="no-print border-t border-[#0f172a]/10 bg-white py-6 text-xs text-[#64748b]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
           <span>© {new Date().getFullYear()} Freelance Bill Studio · 100% browser-local tools.</span>
-          <div className="flex gap-4 font-medium">
+          <div className="flex flex-wrap gap-4 font-medium">
+            <a href="https://paycheck.dahalsandesh.com.np" className="hover:text-[#0f172a]">Paycheck Studio</a>
+            <a href="https://payoff.dahalsandesh.com.np" className="hover:text-[#0f172a]">Payoff Studio</a>
+            <a href="https://pdf.dahalsandesh.com.np" className="hover:text-[#0f172a]">PDF Studio</a>
             <Link to="/about" className="hover:text-[#0f172a]">About</Link>
             <Link to="/privacy" className="hover:text-[#0f172a]">Privacy</Link>
-            <Link to="/invoice-generator" className="hover:text-[#0f172a]">Invoice PDF</Link>
           </div>
         </div>
       </footer>
