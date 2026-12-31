@@ -445,9 +445,9 @@ export default function InvoiceBuilder() {
               <label className="block text-[11px] font-semibold text-[#475569]">From (Your Company)</label>
               <input value={inv.fromName} onChange={(e) => setField('fromName', e.target.value)} placeholder="Company name" className="h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2.5 text-base font-medium sm:text-xs" />
               <input value={inv.fromTagline} onChange={(e) => setField('fromTagline', e.target.value)} placeholder="Tagline / subtitle (optional)" className="h-8 w-full min-w-0 rounded-lg border border-[#0f172a]/12 px-2.5 text-base sm:text-[11px]" />
-              <div className="grid grid-cols-5 gap-1">
-                <input value={inv.fromTaxLabel} onChange={(e) => setField('fromTaxLabel', e.target.value)} aria-label="Tax ID Label" className="col-span-2 h-8 min-w-0 rounded-lg border border-[#0f172a]/12 bg-[#f8fafc] px-1.5 text-[10px] font-semibold" />
-                <input value={inv.fromTaxId} onChange={(e) => setField('fromTaxId', e.target.value)} placeholder="e.g. 601234567" className="col-span-3 h-8 min-w-0 rounded-lg border border-[#0f172a]/15 px-2 font-mono-num text-base sm:text-[11px]" />
+              <div className="grid grid-cols-2 gap-1">
+                <input value={inv.fromTaxLabel} onChange={(e) => setField('fromTaxLabel', e.target.value)} aria-label="Tax ID Label" className="h-8 min-w-0 rounded-lg border border-[#0f172a]/12 bg-[#f8fafc] px-2 text-[10px] font-semibold" />
+                <input value={inv.fromTaxId} onChange={(e) => setField('fromTaxId', e.target.value)} placeholder="601234567" className="h-8 min-w-0 rounded-lg border border-[#0f172a]/15 px-2 font-mono-num text-base sm:text-[11px]" />
               </div>
               <textarea rows={3} value={inv.fromDetails} onChange={(e) => setField('fromDetails', e.target.value)} placeholder="Address, email, phone" className="min-h-[74px] w-full min-w-0 resize-y rounded-lg border border-[#0f172a]/15 p-2 text-base leading-relaxed sm:text-[11.5px]" />
             </div>
@@ -473,9 +473,9 @@ export default function InvoiceBuilder() {
                 </select>
               )}
               <input value={inv.toName} onChange={(e) => setField('toName', e.target.value)} placeholder="Client company" className="h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2.5 text-base font-medium sm:text-xs" />
-              <div className="grid grid-cols-5 gap-1">
-                <input value={inv.toTaxLabel} onChange={(e) => setField('toTaxLabel', e.target.value)} aria-label="Client Tax ID Label" className="col-span-2 h-8 min-w-0 rounded-lg border border-[#0f172a]/12 bg-[#f8fafc] px-1.5 text-[10px] font-semibold" />
-                <input value={inv.toTaxId} onChange={(e) => setField('toTaxId', e.target.value)} placeholder="Client PAN / VAT" className="col-span-3 h-8 min-w-0 rounded-lg border border-[#0f172a]/15 px-2 font-mono-num text-base sm:text-[11px]" />
+              <div className="grid grid-cols-2 gap-1">
+                <input value={inv.toTaxLabel} onChange={(e) => setField('toTaxLabel', e.target.value)} aria-label="Client Tax ID Label" className="h-8 min-w-0 rounded-lg border border-[#0f172a]/12 bg-[#f8fafc] px-2 text-[10px] font-semibold" />
+                <input value={inv.toTaxId} onChange={(e) => setField('toTaxId', e.target.value)} placeholder="PAN / VAT #" className="h-8 min-w-0 rounded-lg border border-[#0f172a]/15 px-2 font-mono-num text-base sm:text-[11px]" />
               </div>
               <textarea rows={3} value={inv.toDetails} onChange={(e) => setField('toDetails', e.target.value)} placeholder="Address / phone / email" className="min-h-[74px] w-full min-w-0 resize-y rounded-lg border border-[#0f172a]/15 p-2 text-base leading-relaxed sm:text-[11.5px]" />
             </div>
