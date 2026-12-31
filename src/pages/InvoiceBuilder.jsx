@@ -218,18 +218,18 @@ export default function InvoiceBuilder() {
 
       <div className="grid items-start gap-6 lg:grid-cols-12">
         {/* LEFT: Editor */}
-        <div className={`no-print space-y-5 rounded-2xl border border-[#0f172a]/10 bg-white p-5 sm:p-6 lg:col-span-5 ${mobileView === 'preview' ? 'hidden lg:block' : 'block'}`}>
+        <div className={`no-print min-w-0 space-y-5 rounded-2xl border border-[#0f172a]/10 bg-white p-4 sm:p-6 lg:col-span-5 ${mobileView === 'preview' ? 'hidden lg:block' : 'block'}`}>
           {/* Doc type + accent + currency */}
-          <div className="grid grid-cols-2 gap-3">
-            <label className="text-[11px] font-semibold text-[#475569]">
+          <div className="grid min-w-0 grid-cols-2 gap-3">
+            <label className="min-w-0 text-[11px] font-semibold text-[#475569]">
               Document Type
-              <select value={inv.docType} onChange={(e) => setField('docType', e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-[#0f172a]/15 bg-[#f8fafc] px-2.5 text-base sm:text-xs">
+              <select value={inv.docType} onChange={(e) => setField('docType', e.target.value)} className="mt-1 h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 bg-[#f8fafc] px-2.5 text-base sm:text-xs">
                 {DOC_TYPES.map((dt) => <option key={dt} value={dt}>{dt}</option>)}
               </select>
             </label>
-            <label className="text-[11px] font-semibold text-[#475569]">
+            <label className="min-w-0 text-[11px] font-semibold text-[#475569]">
               Currency
-              <select value={inv.currency} onChange={(e) => setField('currency', e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-[#0f172a]/15 bg-[#f8fafc] px-2.5 text-base sm:text-xs">
+              <select value={inv.currency} onChange={(e) => setField('currency', e.target.value)} className="mt-1 h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 bg-[#f8fafc] px-2.5 text-base sm:text-xs">
                 {CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
               </select>
             </label>
@@ -264,37 +264,39 @@ export default function InvoiceBuilder() {
           </div>
 
           {/* Invoice # & Dates */}
-          <div className="grid grid-cols-3 gap-2.5">
-            <label className="col-span-1 text-[11px] font-semibold text-[#475569]">
+          <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <label className="min-w-0 text-[11px] font-semibold text-[#475569]">
               <span className="flex items-center justify-between">
                 Number
                 <button type="button" onClick={nextNumber} title="Increment invoice number" className="text-[#047857] hover:underline">
                   <Copy size={11} />
                 </button>
               </span>
-              <input value={inv.number} onChange={(e) => setField('number', e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-[#0f172a]/15 px-2.5 font-mono-num text-base sm:text-xs" />
+              <input value={inv.number} onChange={(e) => setField('number', e.target.value)} className="mt-1 h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2.5 font-mono-num text-base sm:text-xs" />
             </label>
-            <label className="text-[11px] font-semibold text-[#475569]">
-              Issued
-              <input type="date" value={inv.issueDate} onChange={(e) => setField('issueDate', e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-[#0f172a]/15 px-2 text-base sm:text-[11px]" />
-            </label>
-            <label className="text-[11px] font-semibold text-[#475569]">
-              Due
-              <input type="date" value={inv.dueDate} onChange={(e) => setField('dueDate', e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-[#0f172a]/15 px-2 text-base sm:text-[11px]" />
-            </label>
+            <div className="grid grid-cols-2 gap-2.5 sm:col-span-2">
+              <label className="min-w-0 text-[11px] font-semibold text-[#475569]">
+                Issued
+                <input type="date" value={inv.issueDate} onChange={(e) => setField('issueDate', e.target.value)} className="mt-1 h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2 text-sm sm:text-[11px]" />
+              </label>
+              <label className="min-w-0 text-[11px] font-semibold text-[#475569]">
+                Due
+                <input type="date" value={inv.dueDate} onChange={(e) => setField('dueDate', e.target.value)} className="mt-1 h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2 text-sm sm:text-[11px]" />
+              </label>
+            </div>
           </div>
 
           {/* From / Bill To */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
+          <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-[11px] font-semibold text-[#475569]">From (Your Business)</label>
-              <input value={inv.fromName} onChange={(e) => setField('fromName', e.target.value)} placeholder="Your name or LLC" className="h-9 w-full rounded-lg border border-[#0f172a]/15 px-2.5 text-base font-medium sm:text-xs" />
-              <textarea rows={2} value={inv.fromDetails} onChange={(e) => setField('fromDetails', e.target.value)} placeholder="Address, email, tax ID" className="w-full rounded-lg border border-[#0f172a]/15 p-2 text-base sm:text-xs" />
+              <input value={inv.fromName} onChange={(e) => setField('fromName', e.target.value)} placeholder="Your name or LLC" className="h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2.5 text-base font-medium sm:text-xs" />
+              <textarea rows={3} value={inv.fromDetails} onChange={(e) => setField('fromDetails', e.target.value)} placeholder="Address, email, tax ID" className="w-full min-w-0 rounded-lg border border-[#0f172a]/15 p-2 text-base sm:text-xs" />
             </div>
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-[11px] font-semibold text-[#475569]">Bill To (Client)</label>
-              <input value={inv.toName} onChange={(e) => setField('toName', e.target.value)} placeholder="Client company" className="h-9 w-full rounded-lg border border-[#0f172a]/15 px-2.5 text-base font-medium sm:text-xs" />
-              <textarea rows={2} value={inv.toDetails} onChange={(e) => setField('toDetails', e.target.value)} placeholder="Client address / AP email" className="w-full rounded-lg border border-[#0f172a]/15 p-2 text-base sm:text-xs" />
+              <input value={inv.toName} onChange={(e) => setField('toName', e.target.value)} placeholder="Client company" className="h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2.5 text-base font-medium sm:text-xs" />
+              <textarea rows={3} value={inv.toDetails} onChange={(e) => setField('toDetails', e.target.value)} placeholder="Client address / AP email" className="w-full min-w-0 rounded-lg border border-[#0f172a]/15 p-2 text-base sm:text-xs" />
             </div>
           </div>
 
@@ -309,10 +311,10 @@ export default function InvoiceBuilder() {
             {inv.items.map((it) => (
               <div key={it.id} className="space-y-1.5 rounded-xl border border-[#0f172a]/10 bg-[#f8fafc] p-2.5">
                 <textarea rows={2} value={it.desc} onChange={(e) => updateItem(it.id, 'desc', e.target.value)} placeholder="Service or deliverable description" className="w-full rounded-lg border border-[#0f172a]/10 bg-white p-2 text-base sm:text-xs" />
-                <div className="flex items-center gap-2">
-                  <input type="number" min="0" step="any" value={it.qty} onChange={(e) => updateItem(it.id, 'qty', e.target.value)} placeholder="Qty" className="h-8 w-20 rounded-lg border border-[#0f172a]/12 bg-white px-2 font-mono-num text-base sm:text-xs" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <input type="number" min="0" step="any" value={it.qty} onChange={(e) => updateItem(it.id, 'qty', e.target.value)} placeholder="Qty" className="h-8 w-16 min-w-0 rounded-lg border border-[#0f172a]/12 bg-white px-2 font-mono-num text-base sm:w-20 sm:text-xs" />
                   <span className="text-xs text-[#94a3b8]">×</span>
-                  <input type="number" min="0" step="any" value={it.rate} onChange={(e) => updateItem(it.id, 'rate', e.target.value)} placeholder="Rate" className="h-8 flex-1 rounded-lg border border-[#0f172a]/12 bg-white px-2 font-mono-num text-base sm:text-xs" />
+                  <input type="number" min="0" step="any" value={it.rate} onChange={(e) => updateItem(it.id, 'rate', e.target.value)} placeholder="Rate" className="h-8 min-w-0 flex-1 rounded-lg border border-[#0f172a]/12 bg-white px-2 font-mono-num text-base sm:text-xs" />
                   <span className="font-mono-num text-xs font-semibold text-[#0f172a]">{formatMoney((Number(it.qty) || 0) * (Number(it.rate) || 0), inv.currency)}</span>
                   <button type="button" onClick={() => removeItem(it.id)} className="rounded p-1 text-[#94a3b8] hover:bg-rose-50 hover:text-rose-600" aria-label="Remove item">
                     <Trash2 size={13} />

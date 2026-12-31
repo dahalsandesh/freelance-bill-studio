@@ -17,7 +17,7 @@ export default function App() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#f7f6f2] text-[#0f172a]">
+    <div className="min-h-screen overflow-x-clip bg-[#f7f6f2] text-[#0f172a]">
       <header className="no-print sticky top-0 z-40 border-b border-[#0f172a]/10 bg-[#f7f6f2]/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-[#0f172a]">
