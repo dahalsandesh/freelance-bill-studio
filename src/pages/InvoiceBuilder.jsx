@@ -424,6 +424,23 @@ export default function InvoiceBuilder() {
                 <input type="date" value={inv.dueDate} onChange={(e) => setField('dueDate', e.target.value)} className="mt-1 h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2 text-sm sm:text-[11px]" />
               </label>
             </div>
+            <div className="flex flex-wrap items-center gap-1.5 sm:col-span-3">
+              <span className="text-[10px] font-semibold text-[#94a3b8]">Terms:</span>
+              {[['Due on receipt', 0], ['Net 7', 7], ['Net 14', 14], ['Net 30', 30]].map(([lbl, days]) => (
+                <button
+                  key={lbl}
+                  type="button"
+                  onClick={() => {
+                    const base = new Date(`${inv.issueDate || new Date().toISOString().slice(0, 10)}T00:00:00`);
+                    base.setDate(base.getDate() + days);
+                    setField('dueDate', base.toISOString().slice(0, 10));
+                  }}
+                  className="rounded-full border border-[#0f172a]/12 bg-[#f8fafc] px-2 py-0.5 text-[10px] font-semibold text-[#475569] hover:border-[#047857] hover:text-[#047857]"
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* From / Bill To */}
@@ -431,7 +448,7 @@ export default function InvoiceBuilder() {
             <div className="min-w-0 space-y-1.5">
               <label className="block text-[11px] font-semibold text-[#475569]">From (Your Business)</label>
               <input value={inv.fromName} onChange={(e) => setField('fromName', e.target.value)} placeholder="Your name or LLC" className="h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2.5 text-base font-medium sm:text-xs" />
-              <textarea rows={3} value={inv.fromDetails} onChange={(e) => setField('fromDetails', e.target.value)} placeholder="Address, email, tax ID" className="w-full min-w-0 rounded-lg border border-[#0f172a]/15 p-2 text-base sm:text-xs" />
+              <textarea rows={4} value={inv.fromDetails} onChange={(e) => setField('fromDetails', e.target.value)} placeholder="Address, email, tax ID / EIN" className="min-h-[84px] w-full min-w-0 resize-y rounded-lg border border-[#0f172a]/15 p-2 text-base leading-relaxed sm:text-[11.5px]" />
             </div>
             <div className="min-w-0 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
@@ -454,7 +471,7 @@ export default function InvoiceBuilder() {
                 </select>
               )}
               <input value={inv.toName} onChange={(e) => setField('toName', e.target.value)} placeholder="Client company" className="h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2.5 text-base font-medium sm:text-xs" />
-              <textarea rows={3} value={inv.toDetails} onChange={(e) => setField('toDetails', e.target.value)} placeholder="Client address / AP email" className="w-full min-w-0 rounded-lg border border-[#0f172a]/15 p-2 text-base sm:text-xs" />
+              <textarea rows={4} value={inv.toDetails} onChange={(e) => setField('toDetails', e.target.value)} placeholder="Client address / AP email" className="min-h-[84px] w-full min-w-0 resize-y rounded-lg border border-[#0f172a]/15 p-2 text-base leading-relaxed sm:text-[11.5px]" />
             </div>
           </div>
 
@@ -499,13 +516,32 @@ export default function InvoiceBuilder() {
           </div>
 
           {/* Payment & Notes */}
-          <label className="block text-[11px] font-semibold text-[#475569]">
-            Payment Instructions (Bank / Wire / Zelle / Wise)
-            <textarea rows={2} value={inv.paymentDetails} onChange={(e) => setField('paymentDetails', e.target.value)} className="mt-1 w-full rounded-lg border border-[#0f172a]/15 p-2 text-base sm:text-xs" />
-          </label>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <label className="text-[11px] font-semibold text-[#475569]">Payment Instructions</label>
+              <div className="flex flex-wrap gap-1">
+                {[
+                  ['ACH', 'ACH / Bank Transfer\nRouting: 000000000 · Account: 0000000000\nReference: Invoice number'],
+                  ['Zelle', 'Zelle: you@yourdomain.com\nMemo: Invoice number'],
+                  ['Wise', 'Wise Tag / Email: you@yourdomain.com\nReference: Invoice number'],
+                  ['PayPal', 'PayPal: paypal.me/yourname\nSelect Goods & Services or Bank'],
+                ].map(([lbl, text]) => (
+                  <button
+                    key={lbl}
+                    type="button"
+                    onClick={() => setField('paymentDetails', text)}
+                    className="rounded-full border border-[#0f172a]/12 bg-[#f8fafc] px-2 py-0.5 text-[10px] font-semibold text-[#475569] hover:border-[#047857] hover:text-[#047857]"
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <textarea rows={3} value={inv.paymentDetails} onChange={(e) => setField('paymentDetails', e.target.value)} className="min-h-[76px] w-full resize-y rounded-lg border border-[#0f172a]/15 p-2 text-base leading-relaxed sm:text-[11.5px]" />
+          </div>
           <label className="block text-[11px] font-semibold text-[#475569]">
             Notes / Terms
-            <textarea rows={2} value={inv.notes} onChange={(e) => setField('notes', e.target.value)} className="mt-1 w-full rounded-lg border border-[#0f172a]/15 p-2 text-base sm:text-xs" />
+            <textarea rows={3} value={inv.notes} onChange={(e) => setField('notes', e.target.value)} className="mt-1 min-h-[68px] w-full resize-y rounded-lg border border-[#0f172a]/15 p-2 text-base leading-relaxed sm:text-[11.5px]" />
           </label>
 
           <button type="button" onClick={() => setInv(makeDefault(activeTemplate || TEMPLATES[0]))} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748b] hover:text-rose-600">
