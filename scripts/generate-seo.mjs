@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const BASE = 'https://freelance-bill-studio.dahalsandesh55.workers.dev';
+const BASE = 'https://invoice.dahalsandesh.com.np';
 const ROUTES = [
   '/',
   '/invoice-generator',
