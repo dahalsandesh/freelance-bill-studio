@@ -1,9 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Copy, Download, Eye, PenLine, Plus, Printer, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { BookmarkPlus, Copy, Download, Eye, History, PenLine, Plus, Printer, RotateCcw, Trash2, Upload, UserPlus } from 'lucide-react';
 import { ACCENT_SWATCHES, CURRENCIES, DOC_TYPES, TEMPLATES, formatMoney } from '../data/presets.js';
+import { calcInvoiceTotals } from '../lib/calc.js';
+import FaqSection from '../components/FaqSection.jsx';
 
 const STORAGE_KEY = 'fbs_invoice_draft_v1';
+const CLIENTS_KEY = 'fbs_clients_v1';
+const HISTORY_KEY = 'fbs_history_v1';
+
+const INVOICE_FAQS = [
+  {
+    q: 'Are my invoices or logo uploaded to a server?',
+    a: 'No. Everything — your client addresses, line items, logo, saved clients, and invoice history — stays strictly inside your browser using localStorage. The PDF is generated directly in JavaScript using pdf-lib.',
+  },
+  {
+    q: 'Is there a watermark or limit on how many PDFs I can download?',
+    a: 'Never. You can generate unlimited invoices, quotes, and receipts with zero watermarks and no account required.',
+  },
+  {
+    q: 'What is the difference between Download PDF and Print?',
+    a: 'Download PDF creates a crisp, selectable-text A4 vector PDF file immediately. Print opens your browser print dialog so you can print straight to paper or choose US Letter.',
+  },
+];
 
 function todayIso(addDays = 0) {
   const d = new Date(Date.now() + addDays * 86400_000);
@@ -50,6 +69,21 @@ export default function InvoiceBuilder() {
   const [mobileView, setMobileView] = useState('edit'); // 'edit' | 'preview'
   const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState('');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [clients, setClients] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(CLIENTS_KEY) || '[]'); } catch { return []; }
+  });
+  const [history, setHistory] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem(CLIENTS_KEY, JSON.stringify(clients)); } catch { /* ignore */ }
+  }, [clients]);
+
+  useEffect(() => {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch { /* ignore */ }
+  }, [history]);
 
   useEffect(() => {
     if (activeTemplate) {
@@ -71,13 +105,49 @@ export default function InvoiceBuilder() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(inv)); } catch { /* ignore */ }
   }, [inv]);
 
-  const totals = useMemo(() => {
-    const subtotal = inv.items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
-    const discountAmt = subtotal * ((Number(inv.discountRate) || 0) / 100);
-    const taxable = Math.max(0, subtotal - discountAmt);
-    const taxAmt = taxable * ((Number(inv.taxRate) || 0) / 100);
-    return { subtotal, discountAmt, taxAmt, total: taxable + taxAmt };
-  }, [inv]);
+  const totals = useMemo(
+    () => calcInvoiceTotals(inv.items, inv.discountRate, inv.taxRate),
+    [inv.items, inv.discountRate, inv.taxRate],
+  );
+
+  const flash = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 2400);
+  };
+
+  const saveClient = () => {
+    const name = String(inv.toName || '').trim();
+    if (!name) return;
+    setClients((prev) => {
+      const rest = prev.filter((c) => c.name.toLowerCase() !== name.toLowerCase());
+      return [{ name, details: inv.toDetails || '' }, ...rest].slice(0, 25);
+    });
+    flash(`Saved client "${name}" locally.`);
+  };
+
+  const saveSnapshot = () => {
+    const id = `${inv.number}-${Date.now()}`;
+    const snap = {
+      id,
+      number: inv.number,
+      docType: inv.docType,
+      client: inv.toName || 'Client',
+      total: totals.total,
+      currency: inv.currency,
+      status: 'Draft',
+      savedAt: new Date().toISOString().slice(0, 10),
+      data: inv,
+    };
+    setHistory((prev) => [snap, ...prev].slice(0, 40));
+    flash(`Saved ${inv.number} to local History.`);
+  };
+
+  const cycleStatus = (id) => {
+    const order = ['Draft', 'Sent', 'Paid'];
+    setHistory((prev) =>
+      prev.map((h) => (h.id === id ? { ...h, status: order[(order.indexOf(h.status) + 1) % order.length] } : h)),
+    );
+  };
 
   const setField = (k, v) => setInv((prev) => ({ ...prev, [k]: v }));
 
@@ -158,6 +228,20 @@ export default function InvoiceBuilder() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => setDrawerOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#0f172a]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#0f172a] transition hover:bg-[#f1f5f9]"
+          >
+            <History size={14} /> History ({history.length})
+          </button>
+          <button
+            type="button"
+            onClick={saveSnapshot}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#0f172a]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#0f172a] transition hover:bg-[#f1f5f9]"
+          >
+            <BookmarkPlus size={14} /> Save Draft
+          </button>
+          <button
+            type="button"
             onClick={() => window.print()}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#0f172a]/15 bg-white px-4 py-2 text-xs font-semibold text-[#0f172a] transition hover:bg-[#f1f5f9]"
           >
@@ -195,6 +279,62 @@ export default function InvoiceBuilder() {
       {toast && (
         <div className="no-print rounded-xl bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
           {toast}
+        </div>
+      )}
+
+      {/* Collapsible local Invoice History panel */}
+      {drawerOpen && (
+        <div className="no-print rounded-2xl border border-[#0f172a]/10 bg-white p-4 sm:p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#0f172a]">
+              Saved Invoices (browser-local)
+            </div>
+            <button type="button" onClick={() => setDrawerOpen(false)} className="text-xs font-semibold text-[#64748b] hover:text-[#0f172a]">
+              Close
+            </button>
+          </div>
+          {history.length === 0 ? (
+            <p className="text-xs text-[#64748b]">No saved drafts yet. Click <strong>Save Draft</strong> above to track invoices and mark them Sent or Paid.</p>
+          ) : (
+            <div className="divide-y divide-[#0f172a]/8 text-xs">
+              {history.map((h) => (
+                <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <div>
+                    <span className="font-mono-num font-bold text-[#0f172a]">{h.number}</span>
+                    <span className="mx-2 text-[#cbd5e1]">·</span>
+                    <span className="font-medium text-[#334155]">{h.client}</span>
+                    <span className="ml-2 text-[11px] text-[#94a3b8]">{h.savedAt}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono-num font-bold text-[#0f172a]">{formatMoney(h.total, h.currency)}</span>
+                    <button
+                      type="button"
+                      onClick={() => cycleStatus(h.id)}
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        h.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : h.status === 'Sent' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      {h.status}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setInv(h.data); setDrawerOpen(false); flash(`Loaded ${h.number}`); }}
+                      className="font-semibold text-[#047857] hover:underline"
+                    >
+                      Load
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHistory((prev) => prev.filter((x) => x.id !== h.id))}
+                      className="text-rose-600 hover:underline"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -294,7 +434,25 @@ export default function InvoiceBuilder() {
               <textarea rows={3} value={inv.fromDetails} onChange={(e) => setField('fromDetails', e.target.value)} placeholder="Address, email, tax ID" className="w-full min-w-0 rounded-lg border border-[#0f172a]/15 p-2 text-base sm:text-xs" />
             </div>
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-[11px] font-semibold text-[#475569]">Bill To (Client)</label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-[11px] font-semibold text-[#475569]">Bill To (Client)</label>
+                <button type="button" onClick={saveClient} className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#047857] hover:underline">
+                  <UserPlus size={11} /> Save client
+                </button>
+              </div>
+              {clients.length > 0 && (
+                <select
+                  defaultValue=""
+                  onChange={(e) => {
+                    const c = clients.find((x) => x.name === e.target.value);
+                    if (c) setInv((prev) => ({ ...prev, toName: c.name, toDetails: c.details }));
+                  }}
+                  className="h-8 w-full min-w-0 rounded-lg border border-[#0f172a]/12 bg-[#f8fafc] px-2 text-[11px]"
+                >
+                  <option value="">Load saved client…</option>
+                  {clients.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+                </select>
+              )}
               <input value={inv.toName} onChange={(e) => setField('toName', e.target.value)} placeholder="Client company" className="h-9 w-full min-w-0 rounded-lg border border-[#0f172a]/15 px-2.5 text-base font-medium sm:text-xs" />
               <textarea rows={3} value={inv.toDetails} onChange={(e) => setField('toDetails', e.target.value)} placeholder="Client address / AP email" className="w-full min-w-0 rounded-lg border border-[#0f172a]/15 p-2 text-base sm:text-xs" />
             </div>
@@ -470,6 +628,8 @@ export default function InvoiceBuilder() {
           </div>
         </div>
       </div>
+
+      <FaqSection title="Invoice Generator FAQ" items={INVOICE_FAQS} />
     </div>
   );
 }

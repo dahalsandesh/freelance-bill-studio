@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@500;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 630px; background: #0f172a; color: #f8fafc;
+    font-family: 'Inter', sans-serif; display: flex; align-items: center;
+    padding: 72px; position: relative; overflow: hidden;
+  }
+  .stripe { position: absolute; left: 0; top: 0; right: 0; height: 10px; background: #047857; }
+  .left { max-width: 680px; }
+  .badge {
+    display: inline-block; background: rgba(4,120,87,0.22); color: #34d399;
+    padding: 8px 16px; border-radius: 999px; font-size: 15px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  h1 {
+    font-family: 'Instrument Serif', Georgia, serif; font-size: 86px; font-weight: 400;
+    line-height: 1.0; margin-top: 22px; color: #ffffff;
+  }
+  p { font-size: 24px; line-height: 1.45; color: #cbd5e1; margin-top: 22px; max-width: 610px; }
+  .card {
+    position: absolute; right: 68px; top: 106px; width: 340px;
+    background: #ffffff; color: #0f172a; border-radius: 18px; padding: 28px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.45); transform: rotate(2deg);
+  }
+  .inv-top { display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+  .inv-row { display: flex; justify-content: space-between; font-size: 14px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; color: #475569; }
+  .inv-total { margin-top: 16px; background: #ecfdf5; color: #047857; padding: 14px 16px; border-radius: 12px; display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; }
+</style>
+</head>
+<body>
+  <div class="stripe"></div>
+  <div class="left">
+    <div class="badge">100% Browser-Local · Free Forever</div>
+    <h1>Freelance Bill Studio</h1>
+    <p>Crisp vector PDF invoices, profitable hourly rate math, and 1099 vs. W-2 comparisons — zero signup, zero watermarks.</p>
+  </div>
+  <div class="card">
+    <div class="inv-top">
+      <strong style="font-size:15px;">Northstar LLC</strong>
+      <strong style="color:#047857;font-size:16px;">INVOICE</strong>
+    </div>
+    <div class="inv-row"><span>Frontend &amp; API</span><strong>$3,800.00</strong></div>
+    <div class="inv-row"><span>Deployment &amp; CI</span><strong>$450.00</strong></div>
+    <div class="inv-row"><span>Tax (0%)</span><strong>$0.00</strong></div>
+    <div class="inv-total"><span>Total Due</span><span>$4,250.00</span></div>
+    <div style="margin-top:16px;font-size:11px;color:#94a3b8;text-align:center;">Vector PDF · No watermark</div>
+  </div>
+</body>
+</html>

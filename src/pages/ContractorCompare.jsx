@@ -2,6 +2,23 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { formatMoney } from '../data/presets.js';
+import { calcContractorVsW2 } from '../lib/calc.js';
+import FaqSection from '../components/FaqSection.jsx';
+
+const COMP_FAQS = [
+  {
+    q: 'What is the employer half of FICA?',
+    a: 'In the US, W-2 employers pay 6.2% Social Security (up to the annual wage cap) plus 1.45% Medicare — 7.65% total — on top of your salary. As a 1099 contractor you pay both halves (15.3% self-employment tax).',
+  },
+  {
+    q: 'Is there a quick rule of thumb for converting W-2 salary to 1099 hourly?',
+    a: 'Divide your target annual salary by 1,000 for a quick high-level estimate (e.g., $110,000 salary ≈ $110/hr including margin & unbilled gaps), or use this calculator to model your exact benefits and PTO.',
+  },
+  {
+    q: 'Does this include the QBI 20% deduction or Solo 401(k)?',
+    a: 'No — those can make contracting more tax-advantaged depending on your filing status and income level. Always confirm final tax decisions with a licensed CPA.',
+  },
+];
 
 export default function ContractorCompare() {
   const [salary, setSalary] = useState(110000);
@@ -17,36 +34,10 @@ export default function ContractorCompare() {
     document.title = '1099 Contractor vs. W-2 Employee Calculator — Freelance Bill Studio';
   }, []);
 
-  const res = useMemo(() => {
-    const base = Number(salary) || 0;
-    const bonus = base * ((Number(bonusPct) || 0) / 100);
-    const match = base * ((Number(employerMatchPct) || 0) / 100);
-    const employerFica = Math.min(base + bonus, 176100) * 0.062 + (base + bonus) * 0.0145;
-    const health = Number(healthEmployer) || 0;
-    const totalW2Comp = base + bonus + match + health + employerFica;
-
-    const workingDays = Math.max(100, 260 - (Number(ptoDays) || 0) - (Number(holidays) || 0));
-    const billableHours = workingDays * 8;
-    const breakEvenGross = totalW2Comp + (Number(overheadYear) || 0);
-    const breakEvenHourly = breakEvenGross / billableHours;
-
-    const contractorGross = (Number(contractorRate) || 0) * billableHours;
-    const contractorEquivalent = contractorGross - (Number(overheadYear) || 0) - employerFica - health - match;
-    const delta = contractorEquivalent - (base + bonus);
-
-    return {
-      bonus,
-      match,
-      employerFica,
-      totalW2Comp,
-      billableHours,
-      breakEvenHourly,
-      contractorGross,
-      contractorEquivalent,
-      delta,
-      wins: delta >= 0 ? '1099' : 'W-2',
-    };
-  }, [salary, bonusPct, employerMatchPct, healthEmployer, ptoDays, holidays, contractorRate, overheadYear]);
+  const res = useMemo(
+    () => calcContractorVsW2({ salary, bonusPct, employerMatchPct, healthEmployer, ptoDays, holidays, contractorRate, overheadYear }),
+    [salary, bonusPct, employerMatchPct, healthEmployer, ptoDays, holidays, contractorRate, overheadYear],
+  );
 
   return (
     <div className="space-y-6">
@@ -158,6 +149,8 @@ export default function ContractorCompare() {
           </Link>
         </div>
       </div>
+
+      <FaqSection title="1099 vs. W-2 FAQ" items={COMP_FAQS} />
     </div>
   );
 }

@@ -2,6 +2,23 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { CURRENCIES, RATE_COUNTRIES, formatMoney } from '../data/presets.js';
+import { calcFreelanceRate } from '../lib/calc.js';
+import FaqSection from '../components/FaqSection.jsx';
+
+const RATE_FAQS = [
+  {
+    q: 'Why should my freelance hourly rate be higher than a salaried hourly rate?',
+    a: 'As a freelancer you fund your own employer-side payroll taxes, health insurance, retirement match, software, accounting, equipment, and unpaid vacation/sick/admin hours. Dividing a $100k salary by 2,080 hours drastically underprices your work.',
+  },
+  {
+    q: 'How many billable hours per week are realistic?',
+    a: 'Most established freelancers bill 24 to 30 hours per week. The remaining 10–15 hours go to client communication, proposals, invoicing, marketing, and bookkeeping.',
+  },
+  {
+    q: 'Should I charge hourly, day rate, or flat project fee?',
+    a: 'Use this calculator to establish your floor hourly and day rate first. For well-scoped deliverables (like a website or brand kit), quote a flat fee based on estimated hours plus a 15–25% scope buffer.',
+  },
+];
 
 export default function RateCalculator() {
   const { country } = useParams();
@@ -27,31 +44,10 @@ export default function RateCalculator() {
     document.title = `Freelance Rate Calculator (${preset.name}) — Freelance Bill Studio`;
   }, [preset]);
 
-  const calc = useMemo(() => {
-    const annualExpenses = (Number(monthlyExpenses) || 0) * 12;
-    const annualHealth = (Number(healthMonthly) || 0) * 12;
-    const netTarget = Number(targetNet) || 0;
-    const taxRate = Math.min(0.65, Math.max(0, (Number(taxPct) || 0) / 100));
-    const preTaxIncome = netTarget / (1 - taxRate);
-    const taxReserve = preTaxIncome - netTarget;
-    const breakEvenGross = preTaxIncome + annualExpenses + annualHealth;
-    const billableWeeks = Math.max(1, 52 - (Number(weeksOff) || 0));
-    const billableHoursYear = Math.max(1, billableWeeks * (Number(billableHrsWk) || 1));
-    const minHourly = breakEvenGross / billableHoursYear;
-    const recommendedHourly = minHourly * (1 + (Number(profitMargin) || 0) / 100);
-    return {
-      annualExpenses,
-      annualHealth,
-      taxReserve,
-      breakEvenGross,
-      billableHoursYear,
-      minHourly,
-      recommendedHourly,
-      dayRate: recommendedHourly * 8,
-      sprintRate: recommendedHourly * 40,
-      monthlyGross: (recommendedHourly * billableHoursYear) / 12,
-    };
-  }, [targetNet, taxPct, monthlyExpenses, healthMonthly, billableHrsWk, weeksOff, profitMargin]);
+  const calc = useMemo(
+    () => calcFreelanceRate({ targetNet, taxPct, monthlyExpenses, healthMonthly, billableHoursPerWeek: billableHrsWk, weeksOff, profitMargin }),
+    [targetNet, taxPct, monthlyExpenses, healthMonthly, billableHrsWk, weeksOff, profitMargin],
+  );
 
   const segTotal = Math.max(1, Number(targetNet) + calc.taxReserve + calc.annualExpenses + calc.annualHealth);
 
@@ -194,6 +190,8 @@ export default function RateCalculator() {
           </Link>
         </div>
       </div>
+
+      <FaqSection title="Freelance Pricing FAQ" items={RATE_FAQS} />
     </div>
   );
 }
