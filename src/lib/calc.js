@@ -87,3 +87,73 @@ export function calcContractorVsW2({
     wins: delta >= 0 ? '1099' : 'W-2',
   };
 }
+
+const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+function underThousand(n) {
+  let out = '';
+  if (n >= 100) {
+    out += `${ONES[Math.floor(n / 100)]} Hundred`;
+    n %= 100;
+    if (n) out += ' ';
+  }
+  if (n >= 20) {
+    out += TENS[Math.floor(n / 10)];
+    if (n % 10) out += ` ${ONES[n % 10]}`;
+  } else if (n > 0) {
+    out += ONES[n];
+  }
+  return out;
+}
+
+export function amountToWords(amount, currencyCode = 'USD') {
+  const val = Math.max(0, Number(amount) || 0);
+  const whole = Math.floor(val);
+  const sub = Math.round((val - whole) * 100);
+  const names = {
+    NPR: ['Rupees', 'Paisa'],
+    INR: ['Rupees', 'Paisa'],
+    USD: ['US Dollars', 'Cents'],
+    EUR: ['Euros', 'Cents'],
+    GBP: ['Pounds', 'Pence'],
+    CAD: ['Canadian Dollars', 'Cents'],
+    AUD: ['Australian Dollars', 'Cents'],
+  };
+  const [major, minor] = names[currencyCode] || [currencyCode, 'Cents'];
+  const southAsian = currencyCode === 'NPR' || currencyCode === 'INR';
+
+  const toWords = (num) => {
+    if (num === 0) return 'Zero';
+    if (southAsian) {
+      const parts = [];
+      const crore = Math.floor(num / 10_000_000);
+      num %= 10_000_000;
+      const lakh = Math.floor(num / 100_000);
+      num %= 100_000;
+      const thou = Math.floor(num / 1000);
+      num %= 1000;
+      if (crore) parts.push(`${toWords(crore)} Crore`);
+      if (lakh) parts.push(`${underThousand(lakh)} Lakh`);
+      if (thou) parts.push(`${underThousand(thou)} Thousand`);
+      if (num) parts.push(underThousand(num));
+      return parts.join(' ');
+    }
+    const parts = [];
+    const bil = Math.floor(num / 1_000_000_000);
+    num %= 1_000_000_000;
+    const mil = Math.floor(num / 1_000_000);
+    num %= 1_000_000;
+    const thou = Math.floor(num / 1000);
+    num %= 1000;
+    if (bil) parts.push(`${underThousand(bil)} Billion`);
+    if (mil) parts.push(`${underThousand(mil)} Million`);
+    if (thou) parts.push(`${underThousand(thou)} Thousand`);
+    if (num) parts.push(underThousand(num));
+    return parts.join(' ');
+  };
+
+  let phrase = `${major} ${toWords(whole)}`;
+  if (sub > 0) phrase += ` and ${underThousand(sub)} ${minor}`;
+  return `${phrase} Only`;
+}

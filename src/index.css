@@ -38,16 +38,59 @@ body {
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
+/* Proper full-page A4 / Letter printing (never squished into thermal width unless selected) */
 @media print {
-  body { background: #ffffff !important; }
-  .no-print { display: none !important; }
-  .print-sheet {
-    box-shadow: none !important;
-    border: none !important;
+  html, body {
+    background: #ffffff !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  header, footer, nav, .no-print {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .print-layout {
+    display: block !important;
+    width: 100% !important;
+  }
+  .print-col {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    grid-column: auto !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 auto !important;
+    width: 100% !important;
     max-width: none !important;
   }
-  @page { margin: 12mm; }
+  .print-sheet-thermal {
+    max-width: 72mm !important;
+    margin: 0 auto !important;
+  }
+  .print-sheet-thermal .print-body {
+    padding: 8px !important;
+  }
+  .print-table-wrap {
+    overflow: visible !important;
+  }
+  .print-table-wrap table {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
 }

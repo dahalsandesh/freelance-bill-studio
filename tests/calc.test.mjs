@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calcInvoiceTotals, calcFreelanceRate, calcContractorVsW2 } from '../src/lib/calc.js';
+import { amountToWords, calcInvoiceTotals, calcFreelanceRate, calcContractorVsW2 } from '../src/lib/calc.js';
+
+test('amountToWords formats NPR using Lakh/Crore and USD using Thousand/Million', () => {
+  assert.equal(amountToWords(125000, 'NPR'), 'Rupees One Lakh Twenty Five Thousand Only');
+  assert.equal(amountToWords(4250.5, 'USD'), 'US Dollars Four Thousand Two Hundred Fifty and Fifty Cents Only');
+});
 
 test('calcInvoiceTotals applies discount before tax accurately', () => {
   const res = calcInvoiceTotals([{ qty: 10, rate: 100 }], 10, 8);

@@ -8,7 +8,22 @@ export const CURRENCIES = [
   { code: 'NPR', symbol: 'NPR ', label: 'NPR' },
 ];
 
-export const DOC_TYPES = ['INVOICE', 'QUOTE', 'RECEIPT'];
+export const DOC_TYPES = ['TAX INVOICE', 'INVOICE', 'QUOTATION', 'PROFORMA INVOICE', 'ESTIMATE', 'RECEIPT'];
+
+export const PAPER_FORMATS = [
+  { id: 'a4', label: 'A4 (210×297 mm)', size: [595.28, 841.89], cssSize: 'A4 portrait', cssMargin: '10mm' },
+  { id: 'letter', label: 'US Letter (8.5×11")', size: [612, 792], cssSize: 'letter portrait', cssMargin: '10mm' },
+  { id: 'thermal', label: 'Thermal 80mm', size: [226.77, 680], cssSize: '80mm auto', cssMargin: '3mm' },
+];
+
+export const TAX_PRESETS = [
+  { label: '0%', rate: 0, taxLabel: 'Tax' },
+  { label: '5%', rate: 5, taxLabel: 'Tax' },
+  { label: '10%', rate: 10, taxLabel: 'GST' },
+  { label: '13% VAT', rate: 13, taxLabel: 'VAT' },
+  { label: '15%', rate: 15, taxLabel: 'VAT' },
+  { label: '20%', rate: 20, taxLabel: 'VAT' },
+];
 
 export const ACCENT_SWATCHES = [
   { id: 'emerald', hex: '#047857', label: 'Emerald' },
@@ -19,6 +34,26 @@ export const ACCENT_SWATCHES = [
 ];
 
 export const TEMPLATES = [
+  {
+    slug: 'nepal-vat-quotation',
+    label: 'Nepal VAT / Quote',
+    docType: 'QUOTATION',
+    title: 'Nepal VAT Invoice & Quotation Template',
+    description: 'Proper A4 VAT/PAN Tax Invoice and Quotation template for Nepal businesses — includes PAN/VAT No., 13% VAT, S.N. column, Amount in Words (Lakh/Crore), and Authorized Signatory.',
+    taxLabel: 'VAT',
+    taxRate: 13,
+    currency: 'NPR',
+    showSerial: true,
+    showWords: true,
+    showSignature: true,
+    fromTaxLabel: 'PAN / VAT No.',
+    toTaxLabel: 'Client PAN / VAT',
+    items: [
+      { id: '1', desc: 'Full-stack web application design & development\nResponsive UI, backend API, admin dashboard & deployment', qty: 1, rate: 85000 },
+      { id: '2', desc: 'Domain setup, SSL, cloud hosting & 6-month support', qty: 1, rate: 15000 },
+    ],
+    notes: 'Quotation valid for 15 days from issue date.\n50% advance upon confirmation, balance on delivery.',
+  },
   {
     slug: 'web-developer',
     label: 'Web Developer',
@@ -187,7 +222,8 @@ export const RATE_COUNTRIES = [
 export function formatMoney(amount, currencyCode = 'USD') {
   const cur = CURRENCIES.find((c) => c.code === currencyCode) || CURRENCIES[0];
   const n = Number(amount) || 0;
-  const formatted = n.toLocaleString('en-US', {
+  const locale = currencyCode === 'NPR' || currencyCode === 'INR' ? 'en-IN' : 'en-US';
+  const formatted = n.toLocaleString(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
